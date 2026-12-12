@@ -7,7 +7,7 @@ This library has not been run against the real model yet; its tests use stand-in
 ## Install
 
 ```bash
-uv add "scuti-tts-ming3 @ git+https://github.com/ScutiModelServices/TTS_Ming3_Model.git"
+uv add "scuti-tts-ming3 @ git+https://github.com/ModelLibraries/scuti_tts_ming3.git"
 ```
 
 Add this to **your** project's `pyproject.toml`, or you get a CPU-only `torch` (index settings do not carry over from a library):
