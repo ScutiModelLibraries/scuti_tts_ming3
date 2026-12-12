@@ -7,7 +7,7 @@ Run against the real model on 2026-12-12 (Windows 11, RTX 4050 Laptop): the defa
 ## Install
 
 ```bash
-uv add "scuti-tts-ming3 @ git+https://github.com/ModelLibraries/scuti_tts_ming3.git"
+uv add "scuti-tts-ming3 @ git+https://github.com/ScutiModelLibraries/scuti_tts_ming3.git"
 ```
 
 Add this to **your** project's `pyproject.toml`, or you get a CPU-only `torch` (index settings do not carry over from a library):
