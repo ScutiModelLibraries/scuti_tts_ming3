@@ -19,7 +19,6 @@ dependencies = [
     "einops",
     "packaging",
     "tqdm",
-    "loguru",
     "huggingface-hub>=0.26,<1",
 ]
 

@@ -6,7 +6,6 @@ import torch
 import torch.nn as nn
 from tqdm import tqdm
 from transformers import PreTrainedModel, Qwen2ForCausalLM, Qwen2Config
-from loguru import logger
 from . import prompt_contract
 from .configuration_bailingmm import BailingMMConfig
 from .fm.dit import Aggregator
@@ -331,7 +330,6 @@ class BailingMMNativeForConditionalGeneration(PreTrainedModel):
             text=text,
         )
         input_ids, inputs_embeds = input_ids[:,:-1], inputs_embeds[:,:-1,...]
-        logger.info(self.tokenizer.decode(input_ids[0].cpu().numpy().tolist()).__repr__())
         attention_mask = torch.ones(input_ids.shape).to(input_ids.device)
         position_ids = (attention_mask.cumsum(-1) - 1).masked_fill_((attention_mask == 0), 1)
         self.rope_deltas = None
@@ -380,7 +378,6 @@ class BailingMMNativeForConditionalGeneration(PreTrainedModel):
             prompt_text=prompt_text,
             use_zero_spk_emb=use_zero_spk_emb
         )
-        logger.info(self.tokenizer.decode(input_ids[0].cpu().numpy().tolist()).__repr__())
         attention_mask = torch.ones(input_ids.shape).to(input_ids.device)
 
         # Obtain position_ids
