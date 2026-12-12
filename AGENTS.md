@@ -1,26 +1,36 @@
-# TTS_Ming3_Model
+# scuti_tts_ming3
 
-Ming dense 0.5B text to speech, built from the Kitten2 HTTP/admin scaffold and pinned upstream MIT runtime. Port 29324; SERVICE_ env prefix, ming3_ token prefix.
+Ming-3.0-tts-0.5B dense GPU text-to-speech, as a library. It loads the pinned
+`inclusionAI/Ming-3.0-tts-0.5B` weights from a folder and speaks text on an
+NVIDIA GPU. No web server, admin page, tokens, settings files or Docker.
+Other projects install it and call it.
 
-## Agent instructions
+## Layout
 
-Edit AGENTS.md; CLAUDE.md imports it with @AGENTS.md.
-
-## Commands
-
-- Install tests: `uv sync --frozen`; runtime: `uv sync --frozen --extra inference`.
-- Test: `uv run --no-sync pytest -q`; optional browser: `uv run playwright install chromium`.
-- Run: `run.bat run` or `uv run --extra inference python src/app.py`; --dotenv explicitly enables local env loading.
-- Windows sandbox: set UV_CACHE_DIR and UV_PYTHON_INSTALL_DIR to writable D: folders, UV_LINK_MODE=copy; redirect TEMP/TMP if needed.
+- `pyproject.toml` — hatchling, `requires-python = ">=3.12,<3.13"`, version `0.1.0`,
+  src layout; dependencies match the old service's inference stack
+  (`torch==2.6.0` and `torchaudio==2.6.0` from the CUDA 12.4 index)
+- `src/scuti_tts_ming3/__init__.py` — exports the public names (`__all__`); code lives in
+  `engine.py` and `download.py` beside it
+- `src/scuti_tts_ming3/_upstream/` — the upstream Ant Group runtime (its LICENSE is kept),
+  with flat imports turned relative. The pynini text normalizer (`frontend/talker_tn`)
+  is not bundled: the library runs with `text_normalization=False` and offers no
+  normalize option
+- `CHANGELOG.md` with the `0.1.0` entry; `README.md`, `LICENSE` and `.gitignore` stay
+  as they are; the old service is at git tag `service-final`
 
 ## Rules
 
-- Follow model-service-parity, service-layout, service-docs and service-groups skills. Shared admin/settings/token/update/audio files stay identical apart from allowed CONFIG/PREFIX lines.
-- Serve only inclusionAI/Ming-3.0-tts-0.5b; never tiny/MoE. Upstream provenance is in docs/upstream.md.
-- Startup and requests load local snapshots only; only admin Updates Download fetches weights. Never delete or clean AI/.cache.
-- No real model run without confirmed CUDA GPU; no CPU fallback. Inference stays in a serialized worker; cancellation must await worker cleanup before releasing the slot.
-- Voice cloning is off (`CLONING` in src/engine.py); do not re-enable without fixing the cut first word. Inline tags like `[Uhm]` are case-sensitive.
-- Keep optional task modes distinct; reject incompatible controls with 422. One-call references never persist or enter audio/prompt caches.
-- Tests use fake backends; no weights/GPU/network. Do not commit or publish unless asked.
-- Never read/print .env files, secrets, tokens.json or settings.json. Synthetic test files are isolated.
-- Update operator docs and CHANGELOG with behavior changes. GPU, VRAM and weight size are measured on one 6 GB laptop (see README limits); Docker build stays unverified until run.
+- Public calls that load, infer or download are `async`; blocking work runs with
+  `asyncio.to_thread`
+- An instance holding a model guards inference with one `asyncio.Lock`; `unload()`
+  waits for it, drops the model and frees the GPU cache; calls after it raise
+  `RuntimeError`
+- Heavy model packages are imported inside functions, so importing the package
+  stays fast
+- Errors are standard: `ValueError` bad input, `FileNotFoundError` missing weights,
+  `RuntimeError` engine failure; an upstream `ValueError` keeps its type; other
+  causes are chained
+- No voice cloning, saved voices, streaming or prompt cache; at most one of
+  `voice` / `voice_design` / `instruction` per call
+- No shared base package and no imports from LocalRouter
