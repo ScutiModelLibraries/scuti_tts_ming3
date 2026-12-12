@@ -2,7 +2,7 @@
 
 [Ming-3.0-tts-0.5B](https://huggingface.co/inclusionAI/Ming-3.0-tts-0.5B) text to speech on an NVIDIA GPU, in your own process. The old service measured about 3.7 GB of GPU memory.
 
-This library has not been run against the real model yet; its tests use stand-ins.
+Run against the real model on 2026-12-12 (Windows 11, RTX 4050 Laptop): the default voice, a built-in speaker and a voice design worked, with a peak of about 3 GB of GPU memory. Cloning was not tried. The unit tests use stand-ins.
 
 ## Install
 
